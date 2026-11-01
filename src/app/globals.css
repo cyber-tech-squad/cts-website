@@ -926,3 +926,6 @@ p {
 :root:not([data-theme="light"]) .site-header nav .nav-join {
   text-transform: lowercase;
 }
+:root {
+  --font-code: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}

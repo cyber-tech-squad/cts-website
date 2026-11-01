@@ -5,7 +5,8 @@ import { getProducts } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Boutique",
-  description: "Autocollants, polos et vêtements du Cyber Tech Squad : chaque achat soutient le club.",
+  description:
+    "Autocollants, polos et cartes de membre du Cyber Tech Squad : chaque achat soutient le club.",
 };
 
 export default async function ShopPage() {
@@ -16,7 +17,7 @@ export default async function ShopPage() {
       <PageIntro
         label="Boutique"
         title="Porte les couleurs de la Squad."
-        lead="Autocollants, polos et vêtements du club : chaque achat aide à financer nos ateliers et nos projets."
+        lead="Autocollants, polos et cartes de membre du club : chaque achat aide à financer nos ateliers et nos projets."
       />
 
       <ShopGrid products={products} />

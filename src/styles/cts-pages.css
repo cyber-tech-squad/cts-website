@@ -1546,3 +1546,92 @@ body:has(.member-dialog[open]) {
 .cts-page h3 {
   font-weight: 700;
 }
+
+.matrix-bg {
+  opacity: 0.34;
+}
+
+:root:not([data-theme="light"]) .cts-page .cts-title,
+:root:not([data-theme="light"]) .cts-page .cts-lead {
+  text-shadow:
+    0 0 22px var(--c-bg),
+    0 0 8px var(--c-bg);
+}
+
+:root:not([data-theme="light"]) .cts-page .cts-green {
+  border-color: rgb(107 255 174 / 30%);
+  background: linear-gradient(140deg, rgb(14 122 85 / 30%) 0%, rgb(9 21 16 / 88%) 65%);
+  box-shadow: 0 0 30px -12px rgb(107 255 174 / 28%);
+  backdrop-filter: blur(3px);
+}
+
+.email-item {
+  display: grid;
+  gap: 8px;
+}
+
+.email-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.email-address {
+  color: rgb(255 255 255 / 88%);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.email-copy-btn {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--c-neon);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-neon);
+  font: 700 12px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.email-copy-btn:hover {
+  background: rgb(107 255 174 / 14%);
+}
+
+:root:not([data-theme="light"]) .cts-page {
+  --font-title: var(--font-code);
+}
+
+:root:not([data-theme="light"]) .cts-page .cts-title {
+  font-size: clamp(28px, 4.4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:root:not([data-theme="light"]) .cts-page .cts-btn,
+:root:not([data-theme="light"]) .cts-page .cts-pill,
+:root:not([data-theme="light"]) .cts-page .cts-eyebrow,
+:root:not([data-theme="light"]) .cts-page .filter-pill,
+:root:not([data-theme="light"]) .cts-page .chip,
+:root:not([data-theme="light"]) .cts-page .chip-btn {
+  font-family: var(--font-code);
+}
+
+:root:not([data-theme="light"]) .cts-page .org-name,
+:root:not([data-theme="light"]) .cts-page .org-role,
+:root:not([data-theme="light"]) .cts-page .org-more,
+:root:not([data-theme="light"]) .cts-page .member-role,
+:root:not([data-theme="light"]) .cts-page .member-level,
+:root:not([data-theme="light"]) .cts-page .member-sub,
+:root:not([data-theme="light"]) .cts-page .info-tiles dt,
+:root:not([data-theme="light"]) .cts-page .net-btn,
+:root:not([data-theme="light"]) .cts-page .product-badge,
+:root:not([data-theme="light"]) .cts-page .product-price,
+:root:not([data-theme="light"]) .cts-page .side-card dt,
+:root:not([data-theme="light"]) .cts-page .social-link,
+:root:not([data-theme="light"]) .cts-page .email-address,
+:root:not([data-theme="light"]) .cts-page .email-copy-btn {
+  font-family: var(--font-code);
+}

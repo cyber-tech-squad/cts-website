@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CopyEmail } from "@/components/CopyEmail";
 import { PageIntro, PageShell } from "@/components/PageShell";
 import { SocialIcon, iconNameFor } from "@/components/SocialIcon";
 import { CLUB_INFO, whatsappLink } from "@/lib/club-info";
@@ -9,8 +10,21 @@ export const metadata: Metadata = {
   description: "Écris au bureau du Cyber Tech Squad : adhésion, question ou commande.",
 };
 
+const QUESTION_SUBJECT = "Question pour le Cyber Tech Squad";
+
+function gmailLink(email: string, subject: string): string {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}`;
+}
+
+function socialDisplay(label: string): { text: string; aria?: string } {
+  if (label === "WhatsApp") {
+    return { text: "Rejoindre la communauté", aria: "Rejoindre la communauté WhatsApp" };
+  }
+  return { text: label };
+}
+
 export default function ContactPage() {
-  const questionHref = `mailto:${CLUB_INFO.email}?subject=${encodeURIComponent("Question pour le Cyber Tech Squad")}`;
+  const emailHref = gmailLink(CLUB_INFO.email, QUESTION_SUBJECT);
   const orderHref = whatsappLink(
     CLUB_INFO.orderPhone,
     "Bonjour, je souhaite commander un article du Cyber Tech Squad.\nArticle : \nQuantité : ",
@@ -37,7 +51,7 @@ export default function ContactPage() {
                 <h3>Une question</h3>
                 <p>Écris-nous un e-mail, nous te répondons dès que possible.</p>
               </div>
-              <a className="cts-btn" href={questionHref}>
+              <a className="cts-btn" href={emailHref} target="_blank" rel="noopener noreferrer">
                 Envoyer un e-mail
               </a>
             </li>
@@ -52,7 +66,7 @@ export default function ContactPage() {
             </li>
             <li className="action-item">
               <div>
-                <h3>Rejoindre le club</h3>
+                <h3>Devenir membre</h3>
                 <p>Découvre comment adhérer et envoie-nous ta demande.</p>
               </div>
               <Link className="cts-btn" href="/adhesion">
@@ -77,25 +91,35 @@ export default function ContactPage() {
                 <dt>Contact et réseaux</dt>
                 <dd>
                   <ul className="social-list">
-                    <li>
-                      <a className="social-link" href={`mailto:${CLUB_INFO.email}`}>
+                    <li className="email-item">
+                      <a
+                        className="social-link"
+                        href={emailHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <SocialIcon name="mail" />
                         <span>E-mail</span>
                       </a>
+                      <CopyEmail email={CLUB_INFO.email} />
                     </li>
-                    {CLUB_INFO.socials.map((social) => (
-                      <li key={social.href}>
-                        <a
-                          className="social-link"
-                          href={social.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <SocialIcon name={iconNameFor(social.label)} />
-                          <span>{social.label}</span>
-                        </a>
-                      </li>
-                    ))}
+                    {CLUB_INFO.socials.map((social) => {
+                      const display = socialDisplay(social.label);
+                      return (
+                        <li key={social.href}>
+                          <a
+                            className="social-link"
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={display.aria}
+                          >
+                            <SocialIcon name={iconNameFor(social.label)} />
+                            <span>{display.text}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </dd>
               </div>
