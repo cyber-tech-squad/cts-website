@@ -31,7 +31,9 @@ const teamMemberSchema = z.object({
   order: displayOrder,
   slug: nonEmptyText,
   level: z.enum(["coordinateur", "responsable", "adjoint"]).optional(),
-  pole: z.enum(["finances", "relations-exterieures", "organisation", "communication", "pedagogie"]).optional(),
+  pole: z
+    .enum(["finances", "relations-exterieures", "organisation", "communication", "pedagogie", "programmes"])
+    .optional(),
   niveau: optionalText,
   filiere: optionalText,
   memberSince: z.union([z.number().int().min(2000), nonEmptyText]).optional(),

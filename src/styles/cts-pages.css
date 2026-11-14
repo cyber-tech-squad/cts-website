@@ -1635,3 +1635,33 @@ body:has(.member-dialog[open]) {
 :root:not([data-theme="light"]) .cts-page .email-copy-btn {
   font-family: var(--font-code);
 }
+@media (min-width: 901px) {
+  .orgx-branches[data-cols="6"] {
+    gap: 0 12px;
+  }
+
+  .orgx-branches[data-cols="6"] .orgx-col::before {
+    left: -6px;
+    right: -6px;
+  }
+
+  .orgx-branches[data-cols="6"] .orgx-col:first-child::before {
+    left: 50%;
+  }
+
+  .orgx-branches[data-cols="6"] .orgx-col:last-child::before {
+    right: 50%;
+  }
+
+  .orgx-branches[data-cols="6"] .org-card {
+    padding: 16px 8px 14px;
+  }
+
+  .orgx-branches[data-cols="6"] .org-name {
+    font-size: 13px;
+  }
+
+  .orgx-branches[data-cols="6"] .org-role {
+    font-size: 11px;
+  }
+}

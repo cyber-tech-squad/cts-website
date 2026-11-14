@@ -197,13 +197,19 @@ export function TeamOrgChart({
           </div>
         )}
 
-        <ul className="orgx-branches" style={{ "--cols": branches.length } as CSSProperties}>
+        <ul
+          className="orgx-branches"
+          data-cols={branches.length}
+          style={{ "--cols": branches.length } as CSSProperties}
+        >
           {branches.map((branch) => (
             <li className="orgx-col" key={branch.pole}>
               <Slot person={branch.responsable} variant="lead" onOpen={setSelected} />
-              <div className="orgx-adjoint">
-                <Slot person={branch.adjoint} variant="deputy" onOpen={setSelected} />
-              </div>
+              {branch.adjoint && (
+                <div className="orgx-adjoint">
+                  <Slot person={branch.adjoint} variant="deputy" onOpen={setSelected} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

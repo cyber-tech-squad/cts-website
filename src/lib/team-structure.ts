@@ -33,6 +33,11 @@ export const POLES = [
     responsableRole: "Responsable pédagogie",
     adjointRole: "Adjoint(e) pédagogie",
   },
+  {
+    id: "programmes",
+    label: "Pôle programmes",
+    responsableRole: "Responsable des programmes",
+  },
 ] as const;
 
 export type OrgPerson = {
@@ -56,7 +61,7 @@ export type OrgBranch = {
   pole: string;
   label: string;
   responsable: OrgPerson;
-  adjoint: OrgPerson;
+  adjoint: OrgPerson | null;
 };
 
 export type OrgChart = {
@@ -160,9 +165,13 @@ export function buildOrgChart(members: TeamMember[]): OrgChart {
       ? fromMember(responsableMember, "Responsable")
       : vacancy(`${pole.id}-responsable`, pole.responsableRole, "Responsable");
 
+    const adjointRole = "adjointRole" in pole ? pole.adjointRole : null;
+
     const adjoint = adjointMember
       ? fromMember(adjointMember, "Adjoint(e)")
-      : vacancy(`${pole.id}-adjoint`, pole.adjointRole, "Adjoint(e)");
+      : adjointRole
+        ? vacancy(`${pole.id}-adjoint`, adjointRole, "Adjoint(e)")
+        : null;
 
     return { pole: pole.id, label: pole.label, responsable, adjoint };
   });
