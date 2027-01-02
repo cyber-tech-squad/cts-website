@@ -33,8 +33,7 @@ export default function RessourcesPage() {
                 De quoi progresser seul, à ton rythme.
               </h1>
               <p className="max-w-xl text-xs leading-relaxed text-[var(--h-muted)] sm:text-sm">
-                Plateformes, outils et livres pour te documenter en
-                cybersécurité.
+                Plateformes, outils et livres pour te documenter en cybersécurité.
               </p>
             </section>
 
