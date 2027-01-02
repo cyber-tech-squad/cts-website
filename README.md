@@ -1,205 +1,135 @@
 # Cyber Tech Squad — site officiel
 
-Site du club de cybersécurité de l’Université Alioune Diop de Bambey (UADB).
-Cette application Next.js présente le club, son bureau, ses articles de veille,
-ses événements et sa boutique. Elle permet aussi de soumettre une demande
-d’adhésion.
+Site du club de cybersécurité de l’Université Alioune Diop de Bambey (UADB). Il présente le club, son histoire, son équipe, ses activités, ses ressources, sa veille et sa boutique. Le formulaire d’adhésion enregistre les demandes dans Supabase.
 
-## Stack
+## Choix techniques
 
-- Next.js 15 avec App Router et TypeScript
-- Tailwind CSS 4 et styles globaux dans `src/app/globals.css`
-- Decap CMS avec contenu versionné dans le dépôt Git
-- Supabase PostgreSQL pour les demandes d’adhésion
-- Cloudflare Turnstile contre le spam
-- Resend pour les emails de confirmation (facultatif)
-- Déploiement prévu sur Vercel
+| Outil                           | Rôle et raison du choix                                                                                                                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next.js 15 / App Router**     | Organise les pages et routes API dans `src/app`. Les pages éditoriales sont rendues côté serveur, ce qui évite d’envoyer la logique de lecture des fichiers au navigateur et produit du HTML indexable.                                               |
+| **React 19**                    | Compose l’interface en composants réutilisables. Les interactions isolées (menus, filtres, formulaire, onglets) sont des composants client; les pages restent côté serveur par défaut.                                                                |
+| **TypeScript strict**           | Vérifie les contrats entre contenu, composants et services avant le build. `noUnusedLocals` et `noUnusedParameters` aident à repérer du code devenu inutile.                                                                                          |
+| **Tailwind CSS 4**              | Fournit les classes utilitaires pour la mise en page responsive sans ajouter de bibliothèque de composants. Les couleurs et tokens du thème sont des variables CSS partagées.                                                                         |
+| **CSS local**                   | Complète Tailwind pour les règles transversales et les ajustements précis par page. Ces feuilles sont importées par leur layout ou leur page et sont encore utilisées; voir [Styles et thèmes](#styles-et-thèmes).                                    |
+| **Decap CMS**                   | Donne au bureau une interface d’édition Git basée sur des fichiers, sans service CMS séparé à héberger. Les changements éditoriaux sont versionnés dans GitHub. Son authentification OAuth doit être configurée avant d’ouvrir `/admin` aux éditeurs. |
+| **Markdown et YAML**            | Markdown convient aux articles et descriptions longues; le parseur `yaml` lit les fichiers YAML structurés (membres, produits, partenaires et présentation), qui restent faciles à relire dans une Pull Request.                                      |
+| **Zod**                         | Valide à l’exécution les contenus lus depuis le dépôt et les données du formulaire. TypeScript seul ne valide pas les fichiers ni les requêtes HTTP au moment de l’exécution.                                                                         |
+| **Supabase PostgreSQL**         | Stocke les demandes d’adhésion, qui sont des données transactionnelles. Le contenu public reste dans Git: il n’a pas besoin d’une base de données pour chaque affichage. La clé `service_role` reste côté serveur.                                    |
+| **Cloudflare Turnstile**        | Vérifie les demandes d’adhésion côté serveur et réduit le spam sans imposer un CAPTCHA classique. Le formulaire ne peut pas être envoyé tant que les clés publiques et secrètes ne sont pas configurées.                                              |
+| **Resend**                      | Envoie un accusé de réception après l’enregistrement d’une demande. Il est facultatif: sans ses variables, l’adhésion est enregistrée mais aucun email de confirmation n’est envoyé.                                                                  |
+| **Vercel**                      | Cible de déploiement prévue pour Next.js, avec builds et prévisualisations liés au dépôt Git. Le plan et les limites doivent être validés pour l’usage réel du club; le projet ne garantit donc pas un coût nul.                                      |
+| **GitHub Actions**              | Vérifie formatage, types et build sur les Pull Requests et les mises à jour de `main`, avant déploiement.                                                                                                                                             |
+| **Poppins via `next/font`**     | Fournit la police du site et laisse Next.js préparer les fichiers de police au build, sans requête de police externe au chargement.                                                                                                                   |
+| **Lucide React et React Icons** | Lucide fournit les icônes d’interface; React Icons fournit notamment les marques des plateformes cyber affichées sur la page Ressources.                                                                                                              |
+| **Prettier**                    | Harmonise le format du code, du contenu et de la configuration; `npm run check` le combine au contrôle TypeScript.                                                                                                                                    |
 
-## Démarrage local
+Le budget visé est de **0 €/mois**, mais les offres gratuites, quotas, conditions d’usage et besoins de trafic des fournisseurs peuvent changer. Les coûts de domaine, d’emails, de fonctions ou de dépassement de quotas ne sont pas garantis à zéro.
 
-Prérequis : Node.js 24.x, partagé avec la CI et configuré dans `package.json`
-pour les builds Vercel. `.nvmrc` fournit la version aux gestionnaires compatibles.
+## Démarrage
+
+Prérequis: Node.js 24.x et npm. `.nvmrc` et `package.json` déclarent la version Node attendue.
 
 ```bash
-npm install
-```
-
-Copiez `.env.example` vers `.env.local`, puis renseignez les valeurs nécessaires.
-Lancez ensuite le serveur de développement :
-
-```bash
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Le site est disponible sur <http://localhost:3000>. Les pages publiques et les
-fichiers éditoriaux peuvent être consultés sans identifiants externes. Le
-formulaire d’adhésion nécessite des clés Turnstile et Supabase valides.
+Le site démarre sur <http://localhost:3000>. Les pages éditoriales fonctionnent sans clés externes. Le formulaire d’adhésion requiert Supabase et Turnstile configurés.
 
-## Organisation du code
+## Structure
 
 ```text
-src/
-  app/                 Pages App Router, styles, layout et API
-    api/members/       Endpoint POST d’adhésion
-    adhesion/          Page et formulaire d’adhésion
-    blog/              Liste des articles et page par slug
-    events/            Liste des événements
-    shop/              Boutique
-  components/          Composants d’interface partagés
-  lib/                 Accès au contenu, schémas, types et utilitaires
-    server/             Services serveur (Supabase, Turnstile, Resend)
 content/
-  blog/                 Articles Markdown avec frontmatter
-  events/               Événements Markdown avec frontmatter
-  team/                 Membres du bureau en YAML
-  shop/                 Produits en YAML
+  about/       Histoire et fondateurs (YAML)
+  blog/        Articles (Markdown + frontmatter)
+  events/      Événements (Markdown + frontmatter)
+  partners/    Partenaires (YAML)
+  shop/        Produits (YAML)
+  team/        Personnes et pôles de l’organigramme (YAML)
 public/
-  admin/                Interface et configuration Decap CMS
-  images/               Images publiques du site et des contenus
+  admin/       Application Decap CMS et config.yml
+  images/      Photos du club, logos et images boutique
+  partners/    Logos des partenaires
+  team/        Photos du bureau
+src/
+  app/         Pages App Router, métadonnées, API et styles propres aux pages
+  components/  Navigation, grilles, formulaires et composants de page
+  lib/         Lecture/validation du contenu, types et règles métier
+    server/    Intégrations serveur pour adhésions, Turnstile, Supabase et Resend
+  styles/      Styles partagés des pages éditoriales
 supabase/
-  migrations/           Migrations SQL versionnées
+  migrations/  Schéma SQL versionné de la table des adhésions
+.github/
+  workflows/   Vérifications continues
 ```
 
-Les pages `src/app` appellent les fonctions serveur de `src/lib/content.ts`.
-Celles-ci lisent les fichiers sous `content/`, analysent le Markdown ou YAML,
-puis valident chaque document avec Zod. Les composants `TeamGrid` et `ShopGrid`
-reçoivent les données déjà validées. Pour ajouter du contenu, créez un fichier
-avec les mêmes champs que les exemples existants ou utilisez `/admin` une fois
-Decap configuré.
+### Styles et thèmes
 
-## Pages et endpoints
+Les fichiers CSS présents ont des responsabilités distinctes et sont importés dans le code:
 
-- `/` : présentation du club et du bureau
-- `/blog` et `/blog/[slug]` : veille et articles
-- `/events` : ateliers, CTF et événements
-- `/shop` : produits et liens de commande
-- `/adhesion` : formulaire d’adhésion
-- `/admin` : interface Decap CMS
-- `POST /api/members` : validation, contrôle Turnstile, insertion Supabase et
-  email de confirmation facultatif
+- `src/app/globals.css` définit les tokens, styles de base, navigation, boutons et thème clair/sombre.
+- `src/components/home/home-theme.css` fournit les styles partagés avec la landing page et les pages éditoriales qui utilisent `HomeShell`.
+- `src/styles/cts-pages.css` porte les cartes, grilles et styles des pages utilisant `PageShell`.
+- `src/app/apropos/apropos.css` contient les ajustements mobiles de la page À propos.
+- `src/app/ressources/ressources.css` contient les ajustements mobiles de Ressources.
+
+Le thème est choisi depuis la préférence système, puis la sélection de l’utilisateur est conservée dans `localStorage`. Un petit script dans le layout applique le thème avant le rendu de la page pour limiter le flash au chargement. Ne supprimez pas une feuille CSS sans vérifier son import et ses classes dans les composants correspondants.
+
+## Contenu et CMS
+
+`src/lib/content.ts` lit les fichiers sous `content/`, parse Markdown/YAML et valide les objets avec Zod. Les pages transmettent ensuite ces objets aux composants d’affichage.
+
+La configuration `/admin` est dans `public/admin/config.yml`. Elle gère la présentation/fondateurs, le blog, les événements, l’organigramme, la boutique et les partenaires. L’arbre de l’équipe est éditorial: un fichier décrit une personne ou un pôle, avec `parent` et `order` pour construire les relations et leur ordre. Ne modifiez pas `TeamGrid` pour ajouter ou déplacer un membre.
+
+Les fichiers médias ajoutés dans Decap sont configurés pour être écrits sous `public/images/uploads` et versionnés avec le contenu. Le backend est réglé sur `cyber-tech-squad/cts-website`, branche `main`. Avant la première connexion, configurez un fournisseur OAuth GitHub ou Git Gateway compatible avec Decap; le YAML ne crée pas à lui seul cette authentification.
+
+La narration principale de la page À propos et les fondateurs viennent du CMS. Certains textes de présentation réutilisables (objectifs, approche, identité) sont encore des constantes dans `src/app/apropos/apropos-data.ts`; les coordonnées sont centralisées dans `src/lib/club-info.ts`.
+
+## Pages et API
+
+- `/` — landing page, activités, événements, boutique et contacts du club
+- `/apropos` — histoire, mission et identité du club
+- `/equipe` — organigramme et partenaires
+- `/activites` — formats et calendrier des activités
+- `/events` et `/events/[slug]` — liste et détail des événements CMS
+- `/shop` — produits et actions de commande
+- `/ressources` — plateformes et outils de cybersécurité
+- `/blog` et `/blog/[slug]` — articles de veille
+- `/adhesion` — demande d’adhésion
+- `/admin` — interface Decap CMS
+- `POST /api/members` — validation et enregistrement d’une demande
+- `/contact` — redirection permanente vers la section contact de l’accueil
 
 ## Variables d’environnement
 
-| Variable                         | Usage                            | Obligatoire pour l’adhésion            |
-| -------------------------------- | -------------------------------- | -------------------------------------- |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Clé publique du widget anti-spam | Oui                                    |
-| `TURNSTILE_SECRET_KEY`           | Vérification serveur Turnstile   | Oui                                    |
-| `SUPABASE_URL`                   | URL du projet Supabase           | Oui                                    |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Accès serveur à la base          | Oui                                    |
-| `RESEND_API_KEY`                 | Envoi de confirmations           | Non                                    |
-| `RESEND_FROM_EMAIL`              | Expéditeur vérifié Resend        | Non                                    |
-| `NEXT_PUBLIC_SITE_URL`           | URL publique prévue pour le site | Actuellement non utilisée dans le code |
+| Variable                         | Usage                               | Obligatoire |
+| -------------------------------- | ----------------------------------- | ----------- |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Affichage du widget Turnstile       | Adhésion    |
+| `TURNSTILE_SECRET_KEY`           | Vérification Turnstile côté serveur | Adhésion    |
+| `SUPABASE_URL`                   | Projet PostgreSQL Supabase          | Adhésion    |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Insertion serveur dans `members`    | Adhésion    |
+| `RESEND_API_KEY`                 | Envoi de l’accusé de réception      | Non         |
+| `RESEND_FROM_EMAIL`              | Expéditeur vérifié chez Resend      | Non         |
 
-Les valeurs locales sont à mettre dans `.env.local`, ignoré par Git. Ne
-committez jamais de clé privée, en particulier `SUPABASE_SERVICE_ROLE_KEY`.
-Resend est facultatif : si ses deux variables sont absentes, l’adhésion reste
-enregistrée sans email de confirmation.
+Mettez les valeurs locales dans `.env.local`, ignoré par Git. Ne publiez jamais `SUPABASE_SERVICE_ROLE_KEY`. `NEXT_PUBLIC_SITE_URL` n’est pas nécessaire au code actuel et n’est donc pas demandé dans `.env.example`.
 
-## Configuration des services
+## Sécurité des adhésions
 
-### Supabase
+`src/app/api/members/route.ts` rejette les requêtes qui déclarent une autre origine, limite la taille du corps et valide les champs avec Zod. `src/lib/server/membership-service.ts` vérifie Turnstile, puis insère dans Supabase. La migration `supabase/migrations/0001_members.sql` active RLS sans politique publique; l’accès d’écriture utilise uniquement la clé serveur.
 
-Créez un projet, puis appliquez `supabase/migrations/0001_members.sql` dans
-l’éditeur SQL Supabase ou avec Supabase CLI. La table `members` possède des
-contraintes d’unicité sur l’email et le numéro étudiant et active RLS sans
-politique publique. L’API utilise la clé `service_role` côté serveur seulement.
+Les en-têtes CSP, HSTS, X-Frame-Options, `nosniff`, Referrer-Policy et Permissions-Policy sont déclarés dans `next.config.ts`. La CSP autorise `unsafe-eval` uniquement en développement pour le rafraîchissement de Next.js. Toute nouvelle intégration externe doit être ajoutée explicitement aux directives nécessaires.
 
-### Turnstile et Resend
-
-Créez un site Turnstile pour les domaines utilisés en local et en production,
-puis ajoutez sa clé publique et sa clé secrète aux environnements correspondants.
-Pour les emails, vérifiez le domaine d’envoi dans Resend et configurez
-`RESEND_API_KEY` et `RESEND_FROM_EMAIL`.
-
-### Decap CMS
-
-La configuration se trouve dans `public/admin/config.yml`. Avant d’activer le
-CMS, remplacez `VOTRE-ORGANISATION/VOTRE-DEPOT` par le dépôt GitHub réel, ajustez
-`backend.branch` à la branche de publication choisie et configurez un flux OAuth
-GitHub compatible ou Git Gateway. Decap ne peut pas authentifier les éditeurs
-avec le seul fichier de configuration. Les médias envoyés par le CMS sont
-stockés dans `public/images/uploads`.
-
-## Sécurité et en-têtes
-
-`src/app/api/members/route.ts` limite la taille du corps, vérifie l’origine,
-valide les entrées avec Zod et traite les réponses invalides. Le service serveur
-valide Turnstile avant d’insérer les données dans Supabase. Les en-têtes CSP,
-HSTS, X-Frame-Options et autres en-têtes de sécurité sont définis dans
-`next.config.ts`. La CSP autorise `'unsafe-eval'` uniquement en développement,
-pour le rafraîchissement de Next.js ; toute nouvelle intégration tierce doit
-être ajoutée explicitement aux directives concernées.
-
-## Commandes de qualité et livraison
+## Contrôles et déploiement
 
 ```bash
-npm run format       # Formate le code pris en charge
-npm run format:check # Vérifie le formatage
-npm run typecheck    # Vérifie les types TypeScript
-npm run check        # Formatage + vérification des types
-npm run build        # Construit l’application de production
+npm run format       # Formate les fichiers pris en charge
+npm run format:check # Contrôle Prettier
+npm run typecheck    # Contrôle TypeScript sans émettre de fichiers
+npm run check        # Formatage + types
+npm run build        # Build de production
 ```
 
-### Intégration continue
+La CI `.github/workflows/ci.yml` utilise `npm ci`, `npm run check` et `npm run build` sur les Pull Requests vers `main` et les pushes sur `main`. Le déploiement Vercel doit être connecté au dépôt et utiliser la branche configurée comme branche de production. Configurez séparément Preview et Production pour Turnstile, Supabase et Resend. Une règle GitHub peut rendre le contrôle CI obligatoire avant fusion.
 
-`.github/workflows/ci.yml` vérifie chaque Pull Request ciblant `main` et chaque
-mise à jour directe de `main`. Le job installe les versions du lockfile avec
-`npm ci`, puis exécute `npm run check` et `npm run build`. Il ne modifie pas le
-dépôt et n’a besoin d’aucun secret applicatif. Si le contrôle Prettier échoue,
-corrigez localement avec `npm run format`, inspectez les changements, puis
-relancez `npm run check` avant de pousser.
-
-Pour bloquer une fusion, configurez dans GitHub une règle de branche ou un
-ruleset sur `main` : Pull Request obligatoire, une approbation d’un autre
-développeur, conversations résolues, et contrôle requis correspondant au job CI
-(GitHub affiche normalement `CI / validate`). Identifiez le nom exact dans la
-première exécution réussie avant de l’ajouter. Les administrateurs ont
-normalement un chemin de contournement ; choisissez explicitement si le
-propriétaire doit pouvoir le faire en urgence.
-
-Vercel doit rester connecté au dépôt GitHub : ses builds natifs fournissent les
-prévisualisations des Pull Requests et le déploiement de production après
-fusion sur la branche configurée comme production (`main`). Ne créez pas de
-workflow Vercel séparé dans GitHub Actions. La CI GitHub compile aussi le site
-pour faire respecter le contrôle obligatoire ; un build Vercel distinct reste
-nécessaire pour produire le déploiement. Configurez des variables différentes
-pour Preview et Production, et utilisez l’action de rollback Vercel si une
-version publiée doit être annulée.
-
-Dans Vercel, sélectionnez Node.js `24.x` dans **Settings → Build and
-Deployment → Node.js Version**. `package.json` déclare également `24.x` afin de
-garder les déploiements alignés avec `.nvmrc` et la CI.
-
-Le forfait Vercel Hobby est limité à l’usage personnel non commercial. Le site
-du club comprend une boutique et des liens de commande : confirmez l’éligibilité
-auprès de Vercel avant de considérer Hobby comme solution de production. Les
-déploiements Preview consomment aussi des ressources de build, transfert et
-fonctions selon leur usage.
-
-Les paramètres du projet Vercel (plan, domaines, variables et branche de
-production) sont gérés hors du dépôt et doivent être vérifiés dans son tableau de
-bord. Les offres gratuites et leurs quotas peuvent évoluer ; un coût mensuel nul
-dépend des offres des fournisseurs.
-
-## État du projet
-
-Le dépôt contient le socle du site, la CI GitHub Actions, les pages principales,
-le thème clair/sombre, la navigation responsive, des exemples de contenu,
-l’interface Decap, l’API d’adhésion et la migration SQL initiale. La branche
-cible des Pull Requests et la branche de production prévues sont `main`.
-
-Avant une mise en production, il reste à :
-
-1. Pousser le workflow, créer une Pull Request de validation et rendre son statut
-   obligatoire dans les règles de branche GitHub.
-2. Renseigner et vérifier les variables d’environnement de développement,
-   prévisualisation et production.
-3. Appliquer la migration SQL au projet Supabase réel.
-4. Remplacer le dépôt et la branche fictifs dans Decap, puis configurer et tester
-   son authentification GitHub.
-5. Vérifier dans Vercel le plan autorisé pour le club, la branche de production,
-   les environnements Preview/Production, puis tester le formulaire, les emails
-   et le parcours éditorial sur les domaines finaux.
-
-Les intégrations externes ne sont pas considérées comme opérationnelles tant que
-leurs comptes, clés et domaines ne sont pas configurés et validés.
+Avant la production, il reste à configurer et tester l’OAuth Decap, les secrets des services, le projet Supabase et sa migration, les domaines Turnstile, l’expéditeur Resend et le plan Vercel choisi. Les intégrations ne sont pas opérationnelles tant que ces comptes, domaines et clés ne sont pas configurés.

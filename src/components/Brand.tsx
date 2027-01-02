@@ -9,14 +9,7 @@ export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="Cyber Tech Squad — accueil">
       <span className="brand-logo-stack" aria-hidden="true">
-        <Image
-          className="brand-logo"
-          src={LOGO_SRC}
-          alt=""
-          width={44}
-          height={44}
-          priority
-        />
+        <Image className="brand-logo" src={LOGO_SRC} alt="" width={44} height={44} priority />
       </span>
       <span>
         CYBER TECH
