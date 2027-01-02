@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
+import { MarkdownContent } from "@/components/MarkdownContent";
+import { PageIntro, PageShell } from "@/components/PageShell";
 import { getArticles } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 type Props = { params: Promise<{ slug: string }> };
@@ -14,20 +15,15 @@ export default async function ArticlePage({ params }: Props) {
   const article = (await getArticles()).find((entry) => entry.slug === slug);
   if (!article) notFound();
   return (
-    <>
-      <SiteHeader />
-      <main className="article-page section-wrap">
-        <div className="section-label">
-          {article.category} · {formatDate(article.date)}
-        </div>
-        <h1>{article.title}</h1>
-        <p className="page-lead">{article.excerpt}</p>
-        <article className="markdown-body">
-          {article.body.split(/\n\s*\n/).map((block, index) => (
-            <p key={index}>{block.replace(/^#{1,6}\s+/, "")}</p>
-          ))}
-        </article>
-      </main>
-    </>
+    <PageShell>
+      <PageIntro
+        title={article.title}
+        meta={`${article.category} · ${formatDate(article.date)}`}
+        lead={article.excerpt}
+      />
+      <article className="article-page">
+        <MarkdownContent content={article.body} />
+      </article>
+    </PageShell>
   );
 }

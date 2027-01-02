@@ -1,34 +1,20 @@
 import type { Metadata } from "next";
 import type { LucideIcon } from "lucide-react";
 import { Check, ShieldCheck } from "lucide-react";
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeShell } from "@/components/home/HomeShell";
-import {
-  approach,
-  gains,
-  identity,
-  objectives,
-  steps,
-} from "./apropos-data";
+import { getClubStory } from "@/lib/content";
+import { approach, gains, identity, objectives } from "./apropos-data";
 import {
   ApproachSteps,
   IdentityCards,
   JoinSection,
   MissionBlock,
   ObjectivesTabs,
-  ParcoursTimeline,
 } from "./AproposMobile";
 import "./apropos.css";
-
-/* Inter chargée uniquement pour cette page (sans toucher au layout) */
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--apropos-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Le club — Cyber Tech Squad",
@@ -73,28 +59,27 @@ function IconBox({ icon: Icon }: { icon: LucideIcon }) {
   );
 }
 
-export default function ClubPage() {
+export default async function ClubPage() {
+  const story = await getClubStory();
+
   return (
     <>
       <SiteHeader />
       <main>
         <HomeShell>
-          <div className={`apropos-page ${inter.variable}`}>
+          <div className="apropos-page">
             {/* Héros */}
             <section className="apropos-hero mx-auto grid max-w-[1120px] items-center gap-10 px-6 py-12 md:grid-cols-[1.3fr_0.7fr] md:px-10 md:py-16">
               <div className="apropos-hero-text flex flex-col items-start gap-5">
                 <span className="cts-badge">Le club</span>
                 <h1 className="font-[family-name:var(--h-font-title)] text-3xl font-bold leading-[1.15] sm:text-4xl lg:text-5xl">
-                  Un club d&apos;étudiants qui apprend en faisant de la
-                  cybersécurité une priorité capitale.
+                  Un club étudiant pour apprendre la cybersécurité en pratique.
                 </h1>
                 <p className="max-w-xl text-sm leading-relaxed text-[var(--h-muted)]">
-                  CyberTech Squad est un club universitaire consacré à la
-                  cybersécurité, au numérique et à l&apos;innovation, au sein de
-                  l&apos;Université Alioune Diop de Bambey. Il rassemble des
-                  étudiants qui veulent apprendre, pratiquer, partager leurs
-                  connaissances et contribuer à un environnement numérique plus
-                  sûr.
+                  Cyber Tech Squad est un club universitaire consacré à la cybersécurité, au
+                  numérique et à l&apos;innovation, au sein de l&apos;Université Alioune Diop de
+                  Bambey. Il rassemble des étudiants qui veulent apprendre, pratiquer, partager
+                  leurs connaissances et contribuer à un environnement numérique plus sûr.
                 </p>
               </div>
               <div className="apropos-logo-wrap flex flex-col items-center gap-3">
@@ -116,6 +101,83 @@ export default function ClubPage() {
 
             <div className="apropos-container mx-auto max-w-[1120px] px-6 pb-10 md:px-10">
               <div className="cts-timeline flex flex-col gap-14">
+                <section className="apropos-section relative flex flex-col gap-5">
+                  <SectionTitle
+                    title="Histoire du club"
+                    subtitle="Les origines du Cyber Tech Squad et les étudiants qui l’ont lancé."
+                  />
+                  <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+                    <div className="rounded-xl border border-[var(--h-line)] bg-[var(--h-surface)] p-5 sm:p-7">
+                      {story.founded && (
+                        <p className="mb-4 text-sm font-semibold text-[var(--h-accent)]">
+                          Créé en {story.founded}
+                        </p>
+                      )}
+                      <h3 className="text-lg font-semibold">
+                        Un projet porté par les étudiants de l’UADB
+                      </h3>
+                      <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--h-muted)]">
+                        {story.history ||
+                          "Le bureau pourra compléter ici le récit de la création du club, ses premières initiatives et les étapes marquantes de son évolution."}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[var(--h-line)] bg-[var(--h-surface)] p-5 sm:p-7">
+                      <h3 className="text-lg font-semibold">Membres fondateurs</h3>
+                      {story.founders && story.founders.length > 0 ? (
+                        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                          {story.founders.map((founder) => (
+                            <li key={founder.name} className="flex items-start gap-4">
+                              {founder.photo ? (
+                                <span className="relative size-14 shrink-0 overflow-hidden rounded-full border border-[var(--h-line)] bg-white">
+                                  <Image
+                                    src={founder.photo}
+                                    alt={founder.name}
+                                    fill
+                                    sizes="56px"
+                                    className="object-cover"
+                                  />
+                                </span>
+                              ) : (
+                                <span
+                                  aria-hidden
+                                  className="grid size-14 shrink-0 place-items-center rounded-full border border-[var(--h-line)] bg-[var(--h-bg)] text-sm font-semibold text-[var(--h-accent)]"
+                                >
+                                  {founder.name
+                                    .split(/\s+/)
+                                    .slice(0, 2)
+                                    .map((part) => part[0])
+                                    .join("")
+                                    .toUpperCase()}
+                                </span>
+                              )}
+                              <span className="min-w-0">
+                                <strong className="block text-sm font-semibold">
+                                  {founder.name}
+                                </strong>
+                                {founder.role && (
+                                  <span className="mt-1 block text-xs font-medium text-[var(--h-accent)]">
+                                    {founder.role}
+                                  </span>
+                                )}
+                                {founder.biography && (
+                                  <span className="mt-2 block text-sm leading-6 text-[var(--h-muted)]">
+                                    {founder.biography}
+                                  </span>
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-3 text-sm leading-6 text-[var(--h-muted)]">
+                          Les fondateurs seront présentés ici lorsque le bureau aura renseigné leurs
+                          noms dans le CMS.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
                 {/* Mission */}
                 <section className="apropos-section relative flex flex-col gap-5">
                   <SectionTitle
@@ -130,15 +192,12 @@ export default function ClubPage() {
                           NOTRE MISSION
                         </span>
                         <h3 className="font-[family-name:var(--h-font-title)] text-lg font-bold">
-                          Rendre le numérique plus sûr, avec les étudiants de
-                          l&apos;UADB.
+                          Rendre le numérique plus sûr, avec les étudiants de l&apos;UADB.
                         </h3>
                         <p className="text-sm leading-relaxed opacity-90">
-                          Développer les compétences des étudiants en
-                          cybersécurité, promouvoir les bonnes pratiques
-                          numériques et encourager une culture de
-                          collaboration, d&apos;innovation et de
-                          responsabilité.
+                          Développer les compétences des étudiants en cybersécurité, promouvoir les
+                          bonnes pratiques numériques et encourager une culture de collaboration,
+                          d&apos;innovation et de responsabilité.
                         </p>
                       </div>
                       <div className="cts-card flex flex-col items-start gap-3 p-6">
@@ -149,15 +208,13 @@ export default function ClubPage() {
                           Tous les étudiants curieux, quel que soit le niveau.
                         </h3>
                         <p className="text-sm leading-relaxed text-[var(--h-muted)]">
-                          Le club s&apos;adresse aux étudiants de
-                          l&apos;Université Alioune Diop de Bambey qui
-                          s&apos;intéressent à l&apos;informatique, à la
-                          cybersécurité, aux technologies et à
-                          l&apos;innovation.
+                          Le club s&apos;adresse aux étudiants de l&apos;Université Alioune Diop de
+                          Bambey qui s&apos;intéressent à l&apos;informatique, à la cybersécurité,
+                          aux technologies et à l&apos;innovation.
                         </p>
                         <p className="text-sm leading-relaxed text-[var(--h-muted)]">
-                          Pas besoin d&apos;être expert : on commence par les
-                          bases et on avance projet après projet.
+                          Pas besoin d&apos;être expert : on commence par les bases et on avance
+                          projet après projet.
                         </p>
                       </div>
                     </div>
@@ -224,13 +281,9 @@ export default function ClubPage() {
                       ))}
                     </ol>
                     <p className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--h-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--h-accent)_10%,transparent)] px-4 py-3 text-xs">
-                      <ShieldCheck
-                        aria-hidden
-                        className="size-4 shrink-0 text-[var(--h-accent)]"
-                      />
-                      Les activités techniques se déroulent dans des
-                      environnements autorisés, dans le respect de
-                      l&apos;éthique et de la loi.
+                      <ShieldCheck aria-hidden className="size-4 shrink-0 text-[var(--h-accent)]" />
+                      Les activités techniques se déroulent dans des environnements autorisés, dans
+                      le respect de l&apos;éthique et de la loi.
                     </p>
                   </div>
                   <div className="apropos-mobile-only">
@@ -268,14 +321,13 @@ export default function ClubPage() {
                           Comment participer ?
                         </h3>
                         <p className="text-sm leading-relaxed text-[var(--h-muted)]">
-                          Les membres participent aux séances, proposent des
-                          idées, contribuent aux projets et respectent les
-                          règles de fonctionnement du club.
+                          Les membres participent aux séances, proposent des idées, contribuent aux
+                          projets et respectent les règles de fonctionnement du club.
                         </p>
                         <p className="text-sm leading-relaxed text-[var(--h-muted)]">
-                          Les débutants peuvent commencer progressivement : la
-                          curiosité, la régularité, l&apos;esprit d&apos;équipe
-                          et le respect des règles sont essentiels.
+                          Les débutants peuvent commencer progressivement : la curiosité, la
+                          régularité, l&apos;esprit d&apos;équipe et le respect des règles sont
+                          essentiels.
                         </p>
                       </div>
                     </div>
@@ -285,51 +337,9 @@ export default function ClubPage() {
                   </div>
                 </section>
 
-                {/* Parcours */}
-                <section className="apropos-section relative flex flex-col gap-5">
-                  <SectionTitle
-                    title="Notre parcours"
-                    subtitle="Les grandes étapes du club."
-                  />
-                  <div className="apropos-desktop-only">
-                    <ol className="m-0 ml-1 flex list-none flex-col gap-8 border-l border-[var(--h-line)] p-0 pl-6">
-                      {steps.map((step) => (
-                        <li
-                          key={step.title}
-                          className="relative flex flex-col gap-1"
-                        >
-                          <span
-                            aria-hidden
-                            className={`absolute -left-[33px] top-1 size-3 rounded-full border-2 border-[var(--h-accent)] ${
-                              step.current
-                                ? "bg-[var(--h-accent)]"
-                                : "bg-[var(--h-bg)]"
-                            }`}
-                          />
-                          <span className="text-[10px] font-bold tracking-widest text-[var(--h-accent)]">
-                            {step.when.toUpperCase()}
-                          </span>
-                          <h3 className="font-[family-name:var(--h-font-title)] text-sm font-bold">
-                            {step.title}
-                          </h3>
-                          <p className="text-xs text-[var(--h-muted)]">
-                            {step.text}
-                          </p>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                  <div className="apropos-mobile-only">
-                    <ParcoursTimeline />
-                  </div>
-                </section>
-
                 {/* Identité */}
                 <section className="apropos-section relative flex flex-col gap-5">
-                  <SectionTitle
-                    title="Identité du club"
-                    subtitle="L'essentiel en un coup d'œil."
-                  />
+                  <SectionTitle title="Identité du club" subtitle="L'essentiel en un coup d'œil." />
                   <div className="apropos-desktop-only">
                     <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
                       {identity.map((item) => {
@@ -347,9 +357,7 @@ export default function ClubPage() {
                             <span className="text-[10px] font-bold tracking-widest text-[var(--h-muted)]">
                               {item.label}
                             </span>
-                            <span className="text-sm font-semibold">
-                              {item.value}
-                            </span>
+                            <span className="text-sm font-semibold">{item.value}</span>
                           </li>
                         );
                       })}
@@ -364,21 +372,20 @@ export default function ClubPage() {
 
             {/* Pied de page À propos */}
             <div className="apropos-cta-wrap mx-auto max-w-[1120px] px-6 pb-16 md:px-10">
-              <section className="apropos-cta cts-feature flex flex-col gap-4">
+              <section className="apropos-cta cts-feature flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex flex-col gap-1">
                   <h2 className="font-[family-name:var(--h-font-title)] text-lg font-bold">
                     Une question sur le club ?
                   </h2>
                   <p className="text-sm opacity-80">
-                    Découvre l&apos;équipe ou écris-nous, on te répond avec
-                    plaisir.
+                    Découvre l&apos;équipe ou écris-nous, on te répond avec plaisir.
                   </p>
                 </div>
                 <div className="apropos-cta-actions flex flex-wrap gap-2">
-                  <Link href="/equipe" className="cts-btn">
+                  <Link href="/equipe" className="button button-small">
                     Découvrir l&apos;équipe
                   </Link>
-                  <Link href="/contact" className="cts-btn apropos-btn-ghost">
+                  <Link href="/#contact" className="button button-small button-outline">
                     Nous contacter
                   </Link>
                 </div>
@@ -387,9 +394,7 @@ export default function ClubPage() {
                     <ShieldCheck aria-hidden className="size-3.5 shrink-0" />
                     Activités menées dans un cadre éthique et légal.
                   </p>
-                  <p className="m-0">
-                    © Cyber Tech Squad · UADB, Bambey, Sénégal
-                  </p>
+                  <p className="m-0">© Cyber Tech Squad · UADB, Bambey, Sénégal</p>
                 </div>
               </section>
             </div>

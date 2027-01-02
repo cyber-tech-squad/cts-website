@@ -64,30 +64,6 @@ export const gains = [
   "Contribuer aux initiatives numériques et à la vie du club.",
 ];
 
-export const steps = [
-  {
-    when: "Date à confirmer",
-    short: "Création du club",
-    title: "Création du club à l'UADB",
-    text: "Les premiers étudiants se réunissent autour de la cybersécurité.",
-    current: false,
-  },
-  {
-    when: "Date à confirmer",
-    short: "Premiers ateliers",
-    title: "Premiers ateliers techniques",
-    text: "Des séances pratiques ouvertes à tous les étudiants.",
-    current: false,
-  },
-  {
-    when: "En cours",
-    short: "Site officiel",
-    title: "Création du site officiel du club",
-    text: "Un projet collaboratif mené par les membres.",
-    current: true,
-  },
-];
-
 export type IdentityItem = {
   icon: LucideIcon;
   label: string;

@@ -5,5 +5,5 @@ image: /images/shop/autocollant-logo.jpg
 category: Autocollants
 badge: Nouveau
 actionLabel: Commander
-actionUrl: /contact?produit=autocollant
+actionUrl: /#contactautocollant
 order: 1

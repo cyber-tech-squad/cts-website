@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HomeShell } from "@/components/home/HomeShell";
 import { ActivitesProgramme } from "@/components/ActivitesProgramme";
+import { getEvents } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Activités — Cyber Tech Squad",
@@ -40,27 +41,21 @@ const formats: Item[] = [
   },
 ];
 
-function SectionTitle({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle?: string;
-}) {
+function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="cts-dot" aria-hidden />
       <h2 className="cts-h2 font-[family-name:var(--h-font-title)] text-xl font-bold sm:text-2xl">
         {title}
       </h2>
-      {subtitle ? (
-        <p className="text-sm text-[var(--h-muted)]">{subtitle}</p>
-      ) : null}
+      {subtitle ? <p className="text-sm text-[var(--h-muted)]">{subtitle}</p> : null}
     </div>
   );
 }
 
-export default function ActivitesPage() {
+export default async function ActivitesPage() {
+  const events = await getEvents();
+
   return (
     <>
       <SiteHeader />
@@ -74,9 +69,9 @@ export default function ActivitesPage() {
             >
               <CalendarDays className="size-5" strokeWidth={1.75} />
             </span>
-            <h2 className="font-[family-name:var(--h-font-title)] text-[1.375rem] font-bold leading-[1.2] tracking-tight sm:text-3xl lg:text-4xl">
+            <h1 className="font-[family-name:var(--h-font-title)] text-[1.375rem] font-bold leading-[1.2] tracking-tight sm:text-3xl lg:text-4xl">
               Des moments pour apprendre, construire et partager.
-            </h2>
+            </h1>
           </section>
 
           <div className="mx-auto max-w-[1120px] px-4 pb-8 sm:px-6 md:px-10">
@@ -123,10 +118,10 @@ export default function ActivitesPage() {
               {/* À venir */}
               <section className="relative flex flex-col gap-4">
                 <SectionTitle
-                  title="À venir"
-                  subtitle="Le programme des prochaines semaines."
+                  title="Programme du club"
+                  subtitle="Les événements publiés par le bureau."
                 />
-                <ActivitesProgramme />
+                <ActivitesProgramme events={events} />
               </section>
             </div>
           </div>
@@ -142,7 +137,7 @@ export default function ActivitesPage() {
                   Propose-la au bureau, on la construit ensemble.
                 </p>
               </div>
-              <Link href="/contact" className="cts-btn shrink-0 text-sm">
+              <Link href="/#contact" className="cts-btn shrink-0 text-sm">
                 Nous écrire
               </Link>
             </section>

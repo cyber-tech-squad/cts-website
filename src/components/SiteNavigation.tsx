@@ -1,13 +1,13 @@
 "use client";
-import "../app/menu-mobile.css";
 import Link from "next/link";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type NavigationLink = {
   label: string;
   href: string;
-  route: string;
+  route?: string;
   prefix?: string; // les pages qui commencent par ce chemin activent aussi le lien
 };
 
@@ -16,9 +16,11 @@ const links: NavigationLink[] = [
   { label: "À propos", href: "/apropos", route: "/apropos" },
   { label: "Équipe", href: "/equipe", route: "/equipe" },
   { label: "Activités", href: "/activites", route: "/activites" },
+  { label: "Événements", href: "/events", route: "/events", prefix: "/events" },
   { label: "Boutique", href: "/shop", route: "/shop" },
   { label: "Ressources", href: "/ressources", route: "/ressources" },
-  { label: "Contact", href: "/contact", route: "/contact" },
+  { label: "Veille", href: "/blog", route: "/blog", prefix: "/blog" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export function SiteNavigation() {
@@ -54,14 +56,12 @@ export function SiteNavigation() {
         aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
         onClick={() => setIsMenuOpen((open) => !open)}
       >
-        <span />
-        <span />
-        <span />
+        {isMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
       </button>
       <div id="primary-navigation-links" className={`nav-links${isMenuOpen ? " is-open" : ""}`}>
         {links.map((link) => {
           const onPrefix = link.prefix ? pathname.startsWith(link.prefix) : false;
-          const active = pathname === link.route || onPrefix;
+          const active = (link.route !== undefined && pathname === link.route) || onPrefix;
 
           return (
             <Link
@@ -80,7 +80,7 @@ export function SiteNavigation() {
           aria-current={pathname === "/adhesion" ? "page" : undefined}
           onClick={() => setIsMenuOpen(false)}
         >
-          Adhérer <span>↗</span>
+          Adhérer <ArrowUpRight aria-hidden className="size-4" />
         </Link>
       </div>
     </nav>

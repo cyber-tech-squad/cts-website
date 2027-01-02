@@ -52,7 +52,7 @@ export default function RessourcesPage() {
                     Propose-la au bureau, on l&apos;ajoute à la liste.
                   </p>
                 </div>
-                <Link href="/contact" className="cts-btn shrink-0 text-sm">
+                <Link href="/#contact" className="cts-btn shrink-0 text-sm">
                   Nous écrire
                 </Link>
               </section>

@@ -3,13 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Check, ChevronDown } from "lucide-react";
-import {
-  approach,
-  gains,
-  identity,
-  objectives,
-  steps,
-} from "./apropos-data";
+import { approach, gains, identity, objectives } from "./apropos-data";
 
 /* ---------- Notre mission : un seul bloc, « Pour qui ? » dépliable ---------- */
 export function MissionBlock() {
@@ -19,27 +13,26 @@ export function MissionBlock() {
         Rendre le numérique plus sûr, avec les étudiants de l&apos;UADB.
       </h3>
       <p className="m-0 text-xs leading-relaxed opacity-90">
-        Développer les compétences des étudiants en cybersécurité, promouvoir
-        les bonnes pratiques numériques et encourager une culture de
-        collaboration, d&apos;innovation et de responsabilité.
+        Développer les compétences des étudiants en cybersécurité, promouvoir les bonnes pratiques
+        numériques et encourager une culture de collaboration, d&apos;innovation et de
+        responsabilité.
       </p>
       <details className="apropos-who">
         <summary className="apropos-who-summary">
           <span>
-            <strong>Pour qui ?</strong> Tous les étudiants curieux, quel que
-            soit le niveau.
+            <strong>Pour qui ?</strong> Tous les étudiants curieux, quel que soit le niveau.
           </span>
           <ChevronDown aria-hidden className="apropos-chevron size-4" />
         </summary>
         <div className="apropos-who-body">
           <p className="m-0 text-xs leading-relaxed opacity-90">
-            Le club s&apos;adresse aux étudiants de l&apos;Université Alioune
-            Diop de Bambey qui s&apos;intéressent à l&apos;informatique, à la
-            cybersécurité, aux technologies et à l&apos;innovation.
+            Le club s&apos;adresse aux étudiants de l&apos;Université Alioune Diop de Bambey qui
+            s&apos;intéressent à l&apos;informatique, à la cybersécurité, aux technologies et à
+            l&apos;innovation.
           </p>
           <p className="m-0 text-xs leading-relaxed opacity-90">
-            Pas besoin d&apos;être expert : on commence par les bases et on
-            avance projet après projet.
+            Pas besoin d&apos;être expert : on commence par les bases et on avance projet après
+            projet.
           </p>
         </div>
       </details>
@@ -54,19 +47,14 @@ export function ObjectivesTabs() {
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Objectifs du club"
-        className="apropos-tabs"
-      >
+      <div role="group" aria-label="Objectifs du club" className="apropos-tabs">
         {objectives.map((item, index) => {
           const Icon = item.icon;
           return (
             <button
               key={item.title}
               type="button"
-              role="tab"
-              aria-selected={active === index}
+              aria-pressed={active === index}
               className="apropos-chip apropos-chip--left"
               onClick={() => setActive(index)}
             >
@@ -76,16 +64,11 @@ export function ObjectivesTabs() {
           );
         })}
       </div>
-      <div
-        role="tabpanel"
-        className="cts-card apropos-panel flex flex-col items-start gap-1"
-      >
+      <div className="cts-card apropos-panel flex flex-col items-start gap-1">
         <h3 className="font-[family-name:var(--h-font-title)] text-[13px] font-bold">
           {current.title}
         </h3>
-        <p className="text-xs leading-relaxed text-[var(--h-muted)]">
-          {current.text}
-        </p>
+        <p className="text-xs leading-relaxed text-[var(--h-muted)]">{current.text}</p>
       </div>
     </div>
   );
@@ -98,17 +81,12 @@ export function ApproachSteps() {
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="Notre approche"
-        className="apropos-tabs apropos-tabs--four"
-      >
+      <div role="group" aria-label="Notre approche" className="apropos-tabs apropos-tabs--four">
         {approach.map((item, index) => (
           <button
             key={item.title}
             type="button"
-            role="tab"
-            aria-selected={active === index}
+            aria-pressed={active === index}
             className="apropos-chip apropos-chip--col"
             onClick={() => setActive(index)}
           >
@@ -117,16 +95,11 @@ export function ApproachSteps() {
           </button>
         ))}
       </div>
-      <div
-        role="tabpanel"
-        className="cts-card apropos-panel flex flex-col items-start gap-1"
-      >
+      <div className="cts-card apropos-panel flex flex-col items-start gap-1">
         <h3 className="font-[family-name:var(--h-font-title)] text-[13px] font-bold">
           {current.title}
         </h3>
-        <p className="text-xs leading-relaxed text-[var(--h-muted)]">
-          {current.text}
-        </p>
+        <p className="text-xs leading-relaxed text-[var(--h-muted)]">{current.text}</p>
       </div>
     </div>
   );
@@ -139,12 +112,7 @@ const actions = [
   "Contribuer aux projets",
   "Respecter les règles",
 ];
-const qualities = [
-  "Curiosité",
-  "Régularité",
-  "Esprit d'équipe",
-  "Respect des règles",
-];
+const qualities = ["Curiosité", "Régularité", "Esprit d'équipe", "Respect des règles"];
 
 export function JoinSection() {
   return (
@@ -177,54 +145,6 @@ export function JoinSection() {
             {label}
           </span>
         ))}
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Notre parcours : frise horizontale + détail ---------- */
-export function ParcoursTimeline() {
-  const initial = Math.max(
-    0,
-    steps.findIndex((step) => step.current),
-  );
-  const [active, setActive] = useState(initial);
-  const current = steps[active];
-
-  return (
-    <div>
-      <div
-        role="tablist"
-        aria-label="Parcours du club"
-        className="apropos-timeline-row"
-      >
-        {steps.map((step, index) => (
-          <button
-            key={step.title}
-            type="button"
-            role="tab"
-            aria-selected={active === index}
-            className="apropos-node"
-            onClick={() => setActive(index)}
-          >
-            <span className="apropos-node-dot" aria-hidden />
-            <span className="apropos-node-label">{step.short}</span>
-          </button>
-        ))}
-      </div>
-      <div
-        role="tabpanel"
-        className="cts-card apropos-panel flex flex-col items-start gap-1"
-      >
-        <span className="text-[10px] font-bold tracking-widest text-[var(--h-accent)]">
-          {current.when.toUpperCase()}
-        </span>
-        <h3 className="font-[family-name:var(--h-font-title)] text-[13px] font-bold leading-snug">
-          {current.title}
-        </h3>
-        <p className="text-xs leading-relaxed text-[var(--h-muted)]">
-          {current.text}
-        </p>
       </div>
     </div>
   );

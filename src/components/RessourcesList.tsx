@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  GraduationCap,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, GraduationCap, Wrench, type LucideIcon } from "lucide-react";
 import type { IconType } from "react-icons";
 import {
   SiBurpsuite,
@@ -77,7 +72,7 @@ const RESOURCES: Resource[] = [
     text: "Cours gratuits et labs sur la sécurité du web.",
     meta: "Web",
     href: "https://portswigger.net/web-security",
-    badge: { label: "PS", bg: "#ff6633", fg: "#ffffff" },
+    badge: { label: "PS", bg: "#ff6633", fg: "#050505" },
     // logo: { src: "/logos/portswigger.svg" },
   },
   {
@@ -151,7 +146,7 @@ const RESOURCES: Resource[] = [
     text: "Intercepter et tester une application web.",
     meta: "Web",
     href: "https://portswigger.net/burp",
-    badge: { label: "BS", bg: "#ff6633", fg: "#ffffff" },
+    badge: { label: "BS", bg: "#ff6633", fg: "#050505" },
     logo: { icon: SiBurpsuite },
   },
   {
@@ -181,8 +176,20 @@ const RESOURCES: Resource[] = [
     badge: { label: "HI", bg: "#2d6cdf", fg: "#ffffff" },
     logo: { icon: SiHaveibeenpwned },
   },
-
 ];
+
+function readableTextColor(hexColor: string): "#ffffff" | "#050505" {
+  const hex = hexColor.replace("#", "");
+  const channels = [0, 2, 4].map(
+    (offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255,
+  );
+  const [red, green, blue] = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  return whiteContrast >= 4.5 ? "#ffffff" : "#050505";
+}
 
 const GROUPS: {
   value: Category;
@@ -210,8 +217,7 @@ const FILTERS: { value: Category | "all"; label: string }[] = [
   { value: "Outils", label: "Outils" },
 ];
 
-const TINT =
-  "bg-[color-mix(in_srgb,var(--h-accent)_14%,transparent)] text-[var(--h-accent)]";
+const TINT = "bg-[color-mix(in_srgb,var(--h-accent)_12%,transparent)] text-[var(--h-accent)]";
 
 function LogoMark({ r, small = false }: { r: Resource; small?: boolean }) {
   const [failed, setFailed] = useState(false);
@@ -219,12 +225,7 @@ function LogoMark({ r, small = false }: { r: Resource; small?: boolean }) {
   const src = r.logo?.src;
 
   if (Icon) {
-    return (
-      <Icon
-        aria-hidden
-        className={small ? "size-6" : "size-9 sm:size-12"}
-      />
-    );
+    return <Icon aria-hidden className={small ? "size-6" : "size-9 sm:size-12"} />;
   }
   if (src && !failed) {
     return (
@@ -253,6 +254,8 @@ const TILE_BASE =
 
 /** Plateformes : tuile verticale, logo en haut, nom et niveau en dessous. */
 function Tile({ r }: { r: Resource }) {
+  const textColor = readableTextColor(r.badge?.bg ?? "#181b1a");
+
   return (
     <a
       href={r.href}
@@ -268,17 +271,13 @@ function Tile({ r }: { r: Resource }) {
       <div className="grid h-12 w-full place-items-center sm:h-16">
         <LogoMark r={r} />
       </div>
-      <div className="flex min-w-0 flex-col items-center gap-1 text-white">
-        <h3 className="break-words text-[13px] font-semibold leading-snug sm:text-sm">
-          {r.title}
-        </h3>
-        <span className="max-w-full break-words rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+      <div className="flex min-w-0 flex-col items-center gap-1" style={{ color: textColor }}>
+        <h2 className="break-words text-[13px] font-semibold leading-snug sm:text-sm">{r.title}</h2>
+        <span className="max-w-full break-words rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
           {r.meta}
         </span>
         <div className="hidden sm:block">
-          <p className="line-clamp-2 text-xs leading-snug text-white/70">
-            {r.text}
-          </p>
+          <p className="line-clamp-2 text-xs leading-snug">{r.text}</p>
         </div>
       </div>
     </a>
@@ -287,6 +286,8 @@ function Tile({ r }: { r: Resource }) {
 
 /** Outils : tuile horizontale compacte, logo à gauche, nom et type à droite. */
 function ToolTile({ r }: { r: Resource }) {
+  const textColor = readableTextColor(r.badge?.bg ?? "#181b1a");
+
   return (
     <a
       href={r.href}
@@ -303,11 +304,11 @@ function ToolTile({ r }: { r: Resource }) {
       <span className="grid size-8 shrink-0 place-items-center">
         <LogoMark r={r} small />
       </span>
-      <span className="flex min-w-0 flex-col text-left text-white">
+      <span className="flex min-w-0 flex-col text-left" style={{ color: textColor }}>
         <span className="break-words text-xs font-semibold leading-snug sm:text-[13px]">
           {r.title}
         </span>
-        <span className="text-[10px] leading-snug text-white/70">{r.meta}</span>
+        <span className="text-[10px] leading-snug">{r.meta}</span>
       </span>
     </a>
   );
@@ -350,11 +351,7 @@ export function RessourcesList() {
         const isTools = g.value === "Outils";
         const Icon = g.icon;
         return (
-          <section
-            key={g.value}
-            aria-label={g.label}
-            className="res-section flex flex-col gap-3"
-          >
+          <section key={g.value} aria-label={g.label} className="res-section flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <h2 className="flex items-center gap-2.5 font-[family-name:var(--h-font-title)] text-base font-semibold sm:text-lg">
                 <span
@@ -364,9 +361,7 @@ export function RessourcesList() {
                   <Icon className="size-4" strokeWidth={1.75} />
                 </span>
                 {g.label}
-                <span className="text-xs font-medium text-[var(--h-muted)]">
-                  {items.length}
-                </span>
+                <span className="text-xs font-medium text-[var(--h-muted)]">{items.length}</span>
                 <span aria-hidden className="h-px flex-1 bg-[var(--h-line)]" />
               </h2>
               <p className="text-xs text-[var(--h-muted)]">{g.hint}</p>

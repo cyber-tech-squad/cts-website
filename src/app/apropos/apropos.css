@@ -58,11 +58,6 @@
     line-height: 1.25;
     letter-spacing: -0.01em;
   }
-  /* Le paragraphe sous le titre est retiré sur mobile */
-  body .apropos-page .apropos-hero-text p {
-    display: none;
-  }
-
   /* ----- Conteneurs et rythme vertical ----- */
   body .apropos-page .apropos-container {
     padding: 0 16px 20px;
@@ -158,15 +153,12 @@
     font-size: 10px;
     opacity: 0.7;
   }
-  body .apropos-page .apropos-chip[aria-selected="true"] {
+  body .apropos-page .apropos-chip[aria-pressed="true"] {
     border-color: var(--h-text);
     background: var(--h-text);
     color: var(--h-bg);
   }
-  :root:not([data-theme="light"])
-    body
-    .apropos-page
-    .apropos-chip[aria-selected="true"] {
+  :root:not([data-theme="light"]) body .apropos-page .apropos-chip[aria-pressed="true"] {
     border-color: var(--h-accent);
     background: var(--h-surface);
     color: var(--h-accent);
@@ -195,57 +187,6 @@
     font-size: 11.5px;
     font-weight: 600;
     line-height: 1.3;
-  }
-
-  /* ----- Parcours : frise horizontale ----- */
-  body .apropos-page .apropos-timeline-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-bottom: 10px;
-  }
-  body .apropos-page .apropos-timeline-row::before {
-    content: "";
-    position: absolute;
-    top: 8px;
-    left: 16.66%;
-    right: 16.66%;
-    height: 1px;
-    background: var(--h-line);
-  }
-  body .apropos-page .apropos-node {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 0 4px;
-    border: 0;
-    background: none;
-    color: var(--h-muted);
-    font-family: inherit;
-    cursor: pointer;
-  }
-  body .apropos-page .apropos-node-dot {
-    position: relative;
-    z-index: 1;
-    width: 16px;
-    height: 16px;
-    border: 2px solid var(--h-accent);
-    border-radius: 50%;
-    background: var(--h-bg);
-    transition: background 0.2s ease;
-  }
-  body .apropos-page .apropos-node[aria-selected="true"] .apropos-node-dot {
-    background: var(--h-accent);
-  }
-  body .apropos-page .apropos-node-label {
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-  }
-  body .apropos-page .apropos-node[aria-selected="true"] .apropos-node-label {
-    color: var(--h-text);
   }
 
   /* ----- Identité : grille 2×2 ----- */
@@ -302,16 +243,16 @@
   body .apropos-page .apropos-cta-actions {
     flex-direction: column;
   }
-  body .apropos-page .apropos-cta .cts-btn {
+  body .apropos-page .apropos-cta .button {
     width: 100%;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 16px;
     font-size: 12px;
   }
 
-  /* ----- Titres de section en Inter ----- */
+  /* ----- Titres de section Poppins ----- */
   body .apropos-page .cts-h2 {
-    font-family: var(--apropos-inter), system-ui, sans-serif;
+    font-family: var(--font-poppins), Poppins, sans-serif;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -417,13 +358,6 @@
     font-size: 11px;
     font-weight: 700;
   }
-}
-
-/* Bouton secondaire du pied de page (mobile + desktop) */
-.apropos-page .cts-btn.apropos-btn-ghost {
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 45%);
-  color: inherit;
 }
 
 /* ----- Très petits écrans (320 px) ----- */

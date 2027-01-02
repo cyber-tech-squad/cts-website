@@ -16,7 +16,6 @@ export default function JoinPage() {
   return (
     <PageShell>
       <PageIntro
-        label="Adhésion"
         title="On apprend ensemble."
         lead="Ouvert aux étudiantes et étudiants de l'UADB, quel que soit leur niveau de départ."
       />
@@ -37,8 +36,8 @@ export default function JoinPage() {
           <span className="cts-eyebrow">Pour qui ?</span>
           <h2 id="who-title">Tous les niveaux sont les bienvenus</h2>
           <p>
-            Débutant ou déjà à l&apos;aise, tu as ta place dans le club. Ce qui compte, c&apos;est la
-            curiosité et l&apos;envie d&apos;apprendre avec les autres.
+            Débutant ou déjà à l&apos;aise, tu as ta place dans le club. Ce qui compte, c&apos;est
+            la curiosité et l&apos;envie d&apos;apprendre avec les autres.
           </p>
         </section>
       </div>
@@ -46,11 +45,24 @@ export default function JoinPage() {
       <section className="cts-green cta-band" aria-labelledby="cta-title">
         <div>
           <h2 id="cta-title">Prêt à nous rejoindre ?</h2>
-          <p>Écris-nous sur WhatsApp, le bureau te répond dès que possible.</p>
+          <p>
+            Après ton message, le bureau t’explique la suite. Sans WhatsApp, tu peux nous écrire par
+            e-mail.
+          </p>
         </div>
-        <a className="cts-btn cts-btn-neon" href={joinHref} target="_blank" rel="noopener noreferrer">
-          Adhérer sur WhatsApp
-        </a>
+        <div className="join-actions">
+          <a
+            className="cts-btn cts-btn-neon"
+            href={joinHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Adhérer sur WhatsApp
+          </a>
+          <a className="text-link" href={`mailto:${CLUB_INFO.email}`}>
+            Nous écrire par e-mail
+          </a>
+        </div>
       </section>
     </PageShell>
   );

@@ -20,6 +20,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/contact", destination: "/#contact", permanent: true }];
+  },
   async headers() {
     return [
       {
