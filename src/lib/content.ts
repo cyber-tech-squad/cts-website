@@ -22,7 +22,9 @@ const optionalHttpUrl = z
 const displayOrder = z.number().int().min(0).optional();
 const contentDate = z.iso.datetime({ offset: true });
 
-const teamMemberSchema = z.object({
+const teamPersonSchema = z.object({
+  nodeType: z.literal("person"),
+  name: nonEmptyText,
   firstName: nonEmptyText,
   lastName: nonEmptyText,
   role: nonEmptyText,
@@ -30,8 +32,7 @@ const teamMemberSchema = z.object({
   photo: optionalImage,
   order: displayOrder,
   slug: nonEmptyText,
-  level: z.enum(["coordinateur", "responsable", "adjoint"]).optional(),
-  pole: z.enum(["finances", "relations-exterieures", "organisation", "communication", "pedagogie"]).optional(),
+  parent: optionalText,
   niveau: optionalText,
   filiere: optionalText,
   memberSince: z.union([z.number().int().min(2000), nonEmptyText]).optional(),
@@ -39,6 +40,16 @@ const teamMemberSchema = z.object({
   linkedin: optionalHttpUrl,
   github: optionalHttpUrl,
 });
+
+const teamGroupSchema = z.object({
+  nodeType: z.literal("group"),
+  name: nonEmptyText,
+  slug: nonEmptyText,
+  parent: optionalText,
+  order: displayOrder,
+});
+
+const teamNodeSchema = z.discriminatedUnion("nodeType", [teamPersonSchema, teamGroupSchema]);
 
 const productSchema = z.object({
   name: nonEmptyText,
@@ -49,10 +60,31 @@ const productSchema = z.object({
   badge: z.enum(["Nouveau", "Disponible", "Bientôt", "Épuisé"]).optional(),
   actionLabel: nonEmptyText,
   actionUrl: z.string().trim().refine(isAllowedActionUrl, {
-    message:
-      "Le lien de commande doit être un chemin du site (ex. /contact) ou utiliser HTTP, HTTPS ou mailto.",
+    message: "Le lien de commande doit être un chemin du site ou utiliser HTTP, HTTPS ou mailto.",
   }),
   order: displayOrder,
+  slug: nonEmptyText,
+});
+
+const partnerSchema = z.object({
+  name: nonEmptyText,
+  logo: nonEmptyText,
+  alt: nonEmptyText,
+  order: displayOrder,
+  slug: nonEmptyText,
+});
+
+const editableText = z.string().trim().optional().or(z.literal(""));
+const founderSchema = z.object({
+  name: nonEmptyText,
+  role: editableText,
+  biography: editableText,
+  photo: optionalImage,
+});
+const clubStorySchema = z.object({
+  founded: editableText,
+  history: editableText,
+  founders: z.array(founderSchema).optional(),
   slug: nonEmptyText,
 });
 
@@ -77,12 +109,15 @@ const eventSchema = z.object({
   slug: nonEmptyText,
 });
 
-export type TeamMember = z.infer<typeof teamMemberSchema>;
+export type TeamMember = z.infer<typeof teamPersonSchema>;
+export type TeamNode = z.infer<typeof teamNodeSchema>;
 export type Product = z.infer<typeof productSchema>;
+export type Partner = z.infer<typeof partnerSchema>;
+export type ClubStory = z.infer<typeof clubStorySchema>;
 export type Article = z.infer<typeof articleSchema>;
 export type ClubEvent = z.infer<typeof eventSchema>;
 
-type ContentCollection = "blog" | "events" | "shop" | "team";
+type ContentCollection = "blog" | "events" | "shop" | "team" | "partners" | "about";
 type ContentSchema<T> = z.ZodType<T>;
 
 function isAllowedActionUrl(value: string): boolean {
@@ -177,14 +212,31 @@ function isMissingDirectory(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
 }
 
-export async function getTeam(): Promise<TeamMember[]> {
-  const members = await readCollection("team", "yml", teamMemberSchema);
-  return members.sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
+export async function getTeam(): Promise<TeamNode[]> {
+  const nodes = await readCollection("team", "yml", teamNodeSchema);
+  return nodes.sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
 }
 
 export async function getProducts(): Promise<Product[]> {
   const products = await readCollection("shop", "yml", productSchema);
   return products.sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
+}
+
+export async function getPartners(): Promise<Partner[]> {
+  const partners = await readCollection("partners", "yml", partnerSchema);
+  return partners.sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
+}
+
+export async function getClubStory(): Promise<ClubStory> {
+  const stories = await readCollection("about", "yml", clubStorySchema);
+  return (
+    stories[0] ?? {
+      founded: "",
+      history: "",
+      founders: [],
+      slug: "club",
+    }
+  );
 }
 
 export async function getArticles(): Promise<Article[]> {
@@ -195,4 +247,8 @@ export async function getArticles(): Promise<Article[]> {
 export async function getEvents(): Promise<ClubEvent[]> {
   const events = await readCollection("events", "md", eventSchema);
   return events.sort((left, right) => Date.parse(left.date) - Date.parse(right.date));
+}
+
+export async function getEvent(slug: string): Promise<ClubEvent | undefined> {
+  return (await getEvents()).find((event) => event.slug === slug);
 }

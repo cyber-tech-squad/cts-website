@@ -1,9 +1,9 @@
+nodeType: person
+name: "Khady Niang"
 
 firstName: "Khady"
 lastName: "Niang"
 role: "Responsable communication"
-level: "responsable"
-pole: "communication"
 description: "Responsable de la communication du Cyber Tech Squad."
 photo: "/team/khady-niang.jpg"
 order: 9
@@ -20,3 +20,4 @@ skills:
   - "Java"
 github: "https://github.com/aissatouniang554-design"
 linkedin: "https://www.linkedin.com/in/khady-niang-01bb70382"
+parent: pole-communication

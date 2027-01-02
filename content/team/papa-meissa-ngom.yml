@@ -1,7 +1,8 @@
+nodeType: person
+name: "Papa Meissa Ngom"
 firstName: "Papa Meissa"
 lastName: "Ngom"
 role: "Coordinateur"
-level: "coordinateur"
 description: "Coordonne le Cyber Tech Squad au sein de l'Université Alioune Diop de Bambey."
 photo: "/team/papa-meissa-ngom.jpg"
 order: 1

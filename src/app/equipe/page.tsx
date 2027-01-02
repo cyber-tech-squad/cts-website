@@ -1,46 +1,40 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageIntro, PageShell } from "@/components/PageShell";
-import { TeamOrgChart } from "@/components/TeamOrgChart";
-import { getTeam } from "@/lib/content";
-import { buildOrgChart } from "@/lib/team-structure";
+import { TeamGrid } from "@/components/TeamGrid";
+import { getPartners, getTeam } from "@/lib/content";
+import { buildOrgTree } from "@/lib/team-structure";
+import type { OrgTreeNode } from "@/lib/team-structure";
 
 export const metadata: Metadata = {
   title: "Équipe",
-  description:
-    "Le bureau du Cyber Tech Squad : coordinateur, vice-coordinateur, responsables de pôles et adjoints.",
+  description: "Découvre les membres du bureau et l’organisation du Cyber Tech Squad.",
 };
 
-const PARTNERS = [
-  {
-    name: "UADB-Tech Club",
-    logo: "/partners/uadb-tech-club.png",
-    alt: "Logo du UADB-Tech Club",
-  },
-  {
-    name: "Fédération des Clubs Informatiques du Sénégal",
-    logo: "/partners/fcis.png",
-    alt: "Logo de la Fédération des Clubs Informatiques du Sénégal (FCIS)",
-  },
-];
-
 export default async function TeamPage() {
-  const chart = buildOrgChart(await getTeam());
-  const coordinatorName = chart.coordinator.name;
+  let tree: OrgTreeNode[] = [];
+  let hasTeamContentError = false;
+  try {
+    tree = buildOrgTree(await getTeam());
+  } catch (error) {
+    console.error("Impossible de charger l’organigramme du club.", error);
+    hasTeamContentError = true;
+  }
+  const partners = await getPartners();
+  const coordinatorName = tree[0]?.person?.name;
 
   return (
     <PageShell>
       <PageIntro
-        label="Équipe"
         title="Les étudiants qui font vivre le club."
-        lead={`Le club est coordonné par ${coordinatorName}, avec des responsables de pôles et leurs adjoints. Clique sur une personne pour voir sa fiche et ses réseaux.`}
+        lead={
+          coordinatorName
+            ? `Le club est coordonné par ${coordinatorName}. Découvre les membres, les pôles et leurs domaines d’action.`
+            : "Découvre les membres du bureau et l’organisation du Cyber Tech Squad."
+        }
       />
 
-      <TeamOrgChart
-        coordinator={chart.coordinator}
-        viceCoordinator={chart.viceCoordinator}
-        branches={chart.branches}
-      />
+      <TeamGrid nodes={tree} hasContentError={hasTeamContentError} />
 
       <div className="cts-duo">
         <section className="cts-green frame-card" aria-labelledby="frame-title">
@@ -63,20 +57,24 @@ export default async function TeamPage() {
         <section className="partners-card" aria-labelledby="partners-title">
           <span className="cts-eyebrow">Partenaires</span>
           <h2 id="partners-title">Clubs partenaires</h2>
-          <ul className="partners-logos">
-            {PARTNERS.map((partner) => (
-              <li key={partner.name}>
-                <Image
-                  className="partners-logo"
-                  src={partner.logo}
-                  alt={partner.alt}
-                  width={240}
-                  height={240}
-                />
-                <span>{partner.name}</span>
-              </li>
-            ))}
-          </ul>
+          {partners.length > 0 ? (
+            <ul className="partners-logos">
+              {partners.map((partner) => (
+                <li key={partner.name}>
+                  <Image
+                    className="partners-logo"
+                    src={partner.logo}
+                    alt={partner.alt}
+                    width={240}
+                    height={240}
+                  />
+                  <span>{partner.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="team-empty">Les partenaires seront annoncés ici prochainement.</p>
+          )}
         </section>
       </div>
     </PageShell>

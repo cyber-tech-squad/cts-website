@@ -1,9 +1,9 @@
+nodeType: person
+name: "Khadidiatou Sokhna"
 firstName: Khadidiatou
 lastName: Sokhna
 slug: khadidiatou-sokhna
 role: Adjointe secrétaire général
-level: adjoint
-pole: organisation
 description: Adjointe du secrétaire général du Cyber Tech Squad, en Licence 2 à l'Université Alioune Diop de Bambey. Elle développe en HTML, CSS, JavaScript et React, avec des bases en Next.js.
 niveau: Licence 2
 affiliation: Université Alioune Diop de Bambey
@@ -15,3 +15,4 @@ skills:
   - Next.js (bases)
 github: https://github.com/Xynora221
 email: sokhnakhadidiatou336@gmail.com
+parent: pole-organisation

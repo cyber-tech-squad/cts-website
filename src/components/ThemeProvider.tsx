@@ -1,49 +1,72 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "dark" | "light";
-const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null);
+const ThemeContext = createContext<{
+  theme: Theme | null;
+  toggleTheme: () => void;
+} | null>(null);
 
 export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem("cts-theme");
-    } catch {
-      // The theme still works when browser storage is disabled.
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function readSavedTheme(): Theme | null {
+      try {
+        const saved = window.localStorage.getItem("cts-theme");
+        return saved === "light" || saved === "dark" ? saved : null;
+      } catch {
+        return null;
+      }
     }
-    const initial: Theme =
-      saved === "light" || saved === "dark"
-        ? saved
-        : window.matchMedia("(prefers-color-scheme: light)").matches
-          ? "light"
-          : "dark";
-    setTheme(initial);
-    document.documentElement.dataset.theme = initial;
+
+    function applyTheme(theme: Theme) {
+      root.dataset.theme = theme;
+      setTheme(theme);
+    }
+
+    const storedTheme = readSavedTheme();
+    const initialTheme = storedTheme ?? (media.matches ? "dark" : "light");
+    applyTheme(initialTheme);
 
     function syncTheme(event: StorageEvent) {
-      if (event.key !== "cts-theme" || (event.newValue !== "light" && event.newValue !== "dark"))
-        return;
-      setTheme(event.newValue);
-      document.documentElement.dataset.theme = event.newValue;
+      if (event.key !== "cts-theme") return;
+      const nextTheme =
+        event.newValue === "light" || event.newValue === "dark"
+          ? event.newValue
+          : media.matches
+            ? "dark"
+            : "light";
+      applyTheme(nextTheme);
     }
+
+    function syncSystemTheme(event: MediaQueryListEvent) {
+      if (!readSavedTheme()) applyTheme(event.matches ? "dark" : "light");
+    }
+
     window.addEventListener("storage", syncTheme);
-    return () => window.removeEventListener("storage", syncTheme);
+    media.addEventListener("change", syncSystemTheme);
+    return () => {
+      window.removeEventListener("storage", syncTheme);
+      media.removeEventListener("change", syncSystemTheme);
+    };
   }, []);
 
   function toggleTheme() {
-    // Read the DOM as the source of truth to avoid stale React state during hydration.
-    const current = document.documentElement.dataset.theme === "light" ? "light" : theme;
+    const root = document.documentElement;
+    const current: Theme = root.dataset.theme === "dark" ? "dark" : "light";
     const next: Theme = current === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
     setTheme(next);
-    document.documentElement.dataset.theme = next;
     try {
       window.localStorage.setItem("cts-theme", next);
     } catch {
-      // Keep the active page usable even when the browser blocks storage.
+      // The current page theme still changes when browser storage is disabled.
     }
   }
 
@@ -58,10 +81,16 @@ export function ThemeToggle() {
       className="theme-toggle"
       type="button"
       onClick={context.toggleTheme}
-      aria-pressed={context.theme === "light"}
-      aria-label={`Activer le thème ${context.theme === "dark" ? "clair" : "sombre"}`}
+      aria-label={
+        context.theme === null
+          ? "Changer le thème"
+          : context.theme === "dark"
+            ? "Activer le thème clair"
+            : "Activer le thème sombre"
+      }
     >
-      {context.theme === "dark" ? "☼" : "☾"}
+      <Sun aria-hidden className="theme-icon-light" />
+      <Moon aria-hidden className="theme-icon-dark" />
     </button>
   );
 }

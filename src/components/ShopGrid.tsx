@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-// `import type` : le type est effacé à la compilation, donc le module "server-only"
-// n'est jamais embarqué dans le navigateur.
+import { FileText, Package, Shirt } from "lucide-react";
+import { useState } from "react";
+import { CLUB_INFO, whatsappLink } from "@/lib/club-info";
 import type { Product } from "@/lib/content";
 
 const FILTERS = ["Tout voir", "Autocollants", "Vêtements", "Accessoires"] as const;
@@ -13,36 +13,36 @@ type Category = Exclude<Filter, "Tout voir">;
 
 const fcfa = new Intl.NumberFormat("fr-FR");
 
-const ICONS: Record<Category, ReactNode> = {
-  Autocollants: (
-    <>
-      <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-      <path d="M14 3v5h5" />
-    </>
-  ),
-  Vêtements: <path d="M8.5 3 3 6l2 4.2 3-1.2V21h8V9l3 1.2L21 6l-5.5-3a4 4 0 0 1-7 0z" />,
-  Accessoires: (
-    <>
-      <path d="M3 12V4h8l10 10-8 8L3 12z" />
-      <circle cx="7.5" cy="8.5" r="1.3" />
-    </>
-  ),
+const ICONS: Record<Category, typeof FileText> = {
+  Autocollants: FileText,
+  Vêtements: Shirt,
+  Accessoires: Package,
 };
 
 function ProductIcon({ category }: { category: Category }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {ICONS[category]}
-    </svg>
-  );
+  const Icon = ICONS[category];
+  return <Icon aria-hidden className="size-12" strokeWidth={1.5} />;
+}
+
+function buildActionHref(product: Product, comingSoon: boolean): string {
+  const actionUrl = product.actionUrl;
+
+  if (typeof actionUrl === "string" && /^https?:\/\//.test(actionUrl)) {
+    return actionUrl;
+  }
+  if (typeof actionUrl === "string" && /^mailto:/i.test(actionUrl)) return actionUrl;
+  if (typeof actionUrl === "string" && actionUrl.startsWith("/") && actionUrl !== "/#contact") {
+    return actionUrl;
+  }
+
+  const price =
+    product.price > 0 ? ` (${fcfa.format(product.price).replace(/\s/g, " ")} FCFA)` : "";
+
+  const message = comingSoon
+    ? `Bonjour, merci de me prévenir dès que ce produit sera disponible : ${product.name}.`
+    : `Bonjour, je souhaite commander : ${product.name}${price}.\nQuantité : `;
+
+  return whatsappLink(CLUB_INFO.orderPhone, message);
 }
 
 function ProductCard({ product }: { product: Product }) {
@@ -50,11 +50,9 @@ function ProductCard({ product }: { product: Product }) {
   const comingSoon = product.badge === "Bientôt";
   const soldOut = product.badge === "Épuisé";
 
-  const actionUrl = product.actionUrl;
-  // Lien interne (ex. /contact?produit=polo) : même onglet, navigation Next.js.
-  const isInternal = typeof actionUrl === "string" && actionUrl.startsWith("/");
   const actionClass = `cts-btn${comingSoon ? " cts-btn-outline" : ""}`;
   const actionText = product.actionLabel || (comingSoon ? "Me prévenir" : "Commander");
+  const actionHref = buildActionHref(product, comingSoon);
 
   return (
     <article className="product">
@@ -76,7 +74,7 @@ function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="product-body">
-        <h3>{product.name}</h3>
+        <h2>{product.name}</h2>
         <p>{product.description}</p>
 
         <div className="product-foot">
@@ -92,12 +90,12 @@ function ProductCard({ product }: { product: Product }) {
 
           {soldOut ? (
             <span className="cts-btn cts-btn-ghost">Épuisé</span>
-          ) : isInternal ? (
-            <Link className={actionClass} href={actionUrl}>
+          ) : actionHref.startsWith("/") ? (
+            <Link className={actionClass} href={actionHref}>
               {actionText}
             </Link>
           ) : (
-            <a className={actionClass} href={actionUrl} target="_blank" rel="noopener noreferrer">
+            <a className={actionClass} href={actionHref} target="_blank" rel="noopener noreferrer">
               {actionText}
             </a>
           )}

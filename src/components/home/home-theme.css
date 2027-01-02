@@ -1,0 +1,107 @@
+.cts-home {
+  --h-bg: var(--background);
+  --h-surface: var(--surface);
+  --h-text: var(--foreground);
+  --h-muted: var(--muted);
+  --h-line: var(--line);
+  --h-accent: var(--accent-strong);
+  --h-accent-ink: var(--accent-ink);
+  --h-font-title: var(--font-poppins), Poppins, sans-serif;
+  --h-font-body: var(--font-poppins), Poppins, sans-serif;
+  background: var(--h-bg);
+  color: var(--h-text);
+  font-family: var(--h-font-body);
+}
+
+.cts-home .button {
+  min-height: 46px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.cts-home .button-outline:hover {
+  border-color: var(--h-accent);
+  background: color-mix(in srgb, var(--h-accent) 7%, var(--h-bg));
+  color: var(--h-accent);
+}
+
+.cts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  background: var(--h-surface);
+  color: var(--h-muted);
+  font-size: 12px;
+}
+
+.cts-card,
+.cts-feature {
+  border: 1px solid var(--h-line);
+  border-radius: 12px;
+  background: var(--h-surface);
+  color: var(--h-text);
+}
+
+.cts-tab-active {
+  border-color: var(--h-accent);
+  background: color-mix(in srgb, var(--h-accent) 9%, var(--h-surface));
+  color: var(--h-accent);
+}
+
+.cts-link {
+  color: var(--h-accent);
+  font-weight: 600;
+}
+
+.cts-link:hover {
+  color: var(--accent-strong);
+}
+
+.cts-dot {
+  background: var(--h-accent);
+}
+
+.contact-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 84px;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  transition: border-color 160ms ease;
+}
+
+a.contact-tile:hover {
+  border-color: var(--accent);
+}
+
+.contact-tile > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-tile strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contact-tile small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .cts-home .button {
+    width: 100%;
+  }
+}

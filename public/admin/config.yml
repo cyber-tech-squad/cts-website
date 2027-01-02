@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: VOTRE-ORGANISATION/VOTRE-DEPOT
+  repo: cyber-tech-squad/cts-website
   branch: main
   # Configurez un flux OAuth GitHub (ou Git Gateway) avant la mise en production.
 
@@ -10,6 +10,25 @@ media_folder: public/images/uploads
 public_folder: /images/uploads
 
 collections:
+  - name: about
+    label: Présentation du club
+    files:
+      - name: story
+        label: Histoire et fondateurs
+        file: content/about/club.yml
+        fields:
+          - { label: Année ou date de création, name: founded, widget: string, required: false }
+          - { label: Histoire du club, name: history, widget: markdown, required: false }
+          - label: Membres fondateurs
+            name: founders
+            widget: list
+            required: false
+            fields:
+              - { label: Nom complet, name: name, widget: string }
+              - { label: Rôle au lancement, name: role, widget: string, required: false }
+              - { label: Biographie, name: biography, widget: text, required: false }
+              - { label: Photo, name: photo, widget: image, required: false }
+
   - name: blog
     label: Blog / Veille
     label_singular: Article
@@ -45,20 +64,111 @@ collections:
 
   - name: team
     label: Bureau
-    label_singular: Membre du bureau
+    label_singular: Nœud de l’organigramme
     folder: content/team
     create: true
-    identifier_field: firstName
+    identifier_field: name
     extension: yml
     format: yaml
     slug: "{{slug}}"
     fields:
-      - { label: Prénom, name: firstName, widget: string }
-      - { label: Nom, name: lastName, widget: string }
-      - { label: Rôle, name: role, widget: string, hint: "Président, Trésorier…" }
-      - { label: Description, name: description, widget: text }
-      - { label: Photo de profil, name: photo, widget: image, required: false }
-      - { label: Ordre d’affichage, name: order, widget: number, value_type: int, default: 10 }
+      - {
+          label: Type de nœud,
+          name: nodeType,
+          widget: select,
+          options: [{ label: Personne, value: person }, { label: Groupe / pôle, value: group }],
+        }
+      - {
+          label: Nom affiché,
+          name: name,
+          widget: string,
+          hint: "Nom complet de la personne ou nom du groupe.",
+        }
+      - {
+          label: Parent dans l’organigramme,
+          name: parent,
+          widget: relation,
+          collection: team,
+          search_fields: [name],
+          value_field: "{{slug}}",
+          display_fields: [name, role],
+          required: false,
+          hint: "Laisser vide uniquement pour la racine. Créer le parent avant de relier ses enfants.",
+        }
+      - {
+          label: Prénom,
+          name: firstName,
+          widget: string,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Nom,
+          name: lastName,
+          widget: string,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Rôle,
+          name: role,
+          widget: string,
+          hint: "Coordinateur, responsable, adjoint…",
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Description,
+          name: description,
+          widget: text,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Photo de profil,
+          name: photo,
+          widget: image,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Niveau d’étude,
+          name: niveau,
+          widget: string,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Filière,
+          name: filiere,
+          widget: string,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Compétences,
+          name: skills,
+          widget: list,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: LinkedIn,
+          name: linkedin,
+          widget: string,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: GitHub,
+          name: github,
+          widget: string,
+          required: false,
+          condition: { field: nodeType, value: person },
+        }
+      - {
+          label: Ordre parmi les enfants,
+          name: order,
+          widget: number,
+          value_type: int,
+          default: 10,
+        }
 
   - name: shop
     label: Boutique
@@ -87,5 +197,25 @@ collections:
           name: actionUrl,
           widget: string,
           hint: "URL https:// ou lien WhatsApp",
+        }
+      - { label: Ordre d’affichage, name: order, widget: number, value_type: int, default: 10 }
+
+  - name: partners
+    label: Partenaires
+    label_singular: Partenaire
+    folder: content/partners
+    create: true
+    identifier_field: name
+    extension: yml
+    format: yaml
+    slug: "{{slug}}"
+    fields:
+      - { label: Nom, name: name, widget: string }
+      - { label: Logo, name: logo, widget: image }
+      - {
+          label: Texte alternatif,
+          name: alt,
+          widget: string,
+          hint: "Description du logo pour les lecteurs d’écran.",
         }
       - { label: Ordre d’affichage, name: order, widget: number, value_type: int, default: 10 }
